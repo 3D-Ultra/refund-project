@@ -1,14 +1,16 @@
-// Launch the Chai Corner Café refund TUI: `node refund.js` (mirrors `python refund.py`).
-// Uses spawn with inherited stdio so the Ink app gets a real TTY.
-const {spawnSync} = require('node:child_process');
-const path = require('node:path');
+// Runnable entry point: `node refund.js` (no tsx required).
+import {existsSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
-const target = path.join(__dirname, 'refund-ink', 'refund.js');
-const result = spawnSync(process.execPath, [target], {stdio: 'inherit'});
+const entry = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist', 'index.js');
 
-if (result.error) {
-  console.error(result.error.message);
+if (!existsSync(entry)) {
+  console.error('Compiled UI not found. Run `npm install && npm run build` inside refund-ink/ first.');
   process.exit(1);
 }
 
-process.exit(result.status ?? 1);
+import(pathToFileURL(entry).href).catch(error => {
+  console.error(error);
+  process.exit(1);
+});

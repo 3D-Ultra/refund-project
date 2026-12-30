@@ -1,0 +1,29 @@
+{
+  "name": "chai-corner-refund-ink",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive React Ink UI representing refund.py (Chai Corner Café refund SOP)",
+  "scripts": {
+    "start": "node refund.js",
+    "dev": "tsx src/index.tsx",
+    "build": "tsc",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",
+    "test:parity": "node --import tsx --test tests/parity.test.ts"
+  },
+  "dependencies": {
+    "ink": "^8.0.0",
+    "ink-text-input": "^6.0.0",
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.3.0",
+    "ink-testing-library": "^4.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
