@@ -1,0 +1,9 @@
+# Café refund SOP (do not publish)
+Cafe refund SOP.pdf
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
