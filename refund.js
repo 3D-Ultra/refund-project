@@ -6,7 +6,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const entry = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist', 'index.js');
 
 if (!existsSync(entry)) {
-  console.error('Compiled UI not found. Run `npm install && npm run build` inside refund-ink/ first.');
+  console.error('Compiled terminal UI not found. Run `npm install && npm run build` first.');
   process.exit(1);
 }
 

@@ -1,41 +1,77 @@
-# Chai Corner Café — Refund Check (React Ink UI)
+# Chai Corner Café — Refund Desk
 
-An interactive terminal UI built with [Ink](https://github.com/vadimdemedes/ink) (React for CLIs) that represents the logic of [`../refund.py`](../refund.py), based on `../Cafe refund SOP.pdf` and `../AGENT.md`.
+An interactive customer-refund SOP checker for Chai Corner Café, available as a **browser website** and as a **terminal UI** built with [Ink](https://github.com/vadimdemedes/ink) (React for CLIs).
 
-## Logo
+**Live website:** https://3d-ultra.github.io/refund-project/
 
 ![Chai Corner Café — Refund Desk](assets/logo.svg)
 
-A masala chai kulhad cup wrapped in a circular refund arrow with a ₹ coin, beside the **Chai Corner Café · Refund Desk** wordmark.
+## What it does
 
-- `assets/logo.svg` — vector logo (wordmark + emblem, dark espresso background)
-- `src/components/Logo.tsx` — matching colored terminal banner shown in the TUI header (automatically switches to a compact wordmark on narrow terminals)
+The desk walks through the five facts needed for a refund decision, validates each answer, and applies the four SOP rules in order:
 
-## Requirements
+1. Within 7 days of purchase
+2. Bill shown
+3. Nothing opened
+4. Above ₹500 needs manager
 
-- Node.js ≥ 22
-- Python 3 (only for the parity test that cross-checks against `../refund.py`)
-- A UTF-8 capable terminal (needed for `₹`, `é`, and box-drawing characters, same as `refund.py`)
+The result is one of **Approve**, **Ask manager**, or **Reject**, with the reason, each rule's status, and the refund method (always the original payment method). Rules are never waived: all five answers are required, `Ask manager` is not an approval, and opened items or missing bills are always rejected.
 
-## Run
+Both interfaces share the same logic in `src/decision.ts` and `src/validation.ts`, so the browser and terminal always return identical decisions.
 
-From the project root (next to `refund.py`):
+## Browser website
 
-```sh
-node refund.js
-```
+The browser app is a React + Vite site in `web/` with a chai-themed dark interface: a step-by-step wizard, live SOP rules panel, inline validation, decision result card, and an answers summary.
 
-Or from this directory:
+### Run locally
 
 ```sh
 npm install
-npm start        # runs `node refund.js`
-# or: node refund.js
+npm run dev:web       # start the Vite dev server
+npm run build:web     # type-check and build the production site into site/
+npm run preview:web   # preview the production build
 ```
 
-`refund.js` is a plain JavaScript launcher over the compiled `dist/` build, so no TypeScript runner is needed at launch. After editing TypeScript sources, regenerate `dist/` with `npm run build`. For TS development with hot reloading, use `npm run dev`.
+### Browser controls
 
-## Controls
+| Control | Action |
+| --- | --- |
+| Click, or `Tab` + `Enter` | Select an option / press a button |
+| `Enter` | Submit the current answer |
+| `Y` / `N` | Answer a yes/no step instantly |
+| `C` / `U` | Answer the payment-method step instantly |
+| `Esc` | Go back one step (also edits answers from the result) |
+| `R` (on result) | Start a new check |
+| `B` (on result) | Edit answers from the last question |
+
+The **Back**, **Continue**, **See decision**, **Edit answers**, and **New check** buttons provide the same actions for mouse and touch users.
+
+### Deployment
+
+[`.github/workflows/static.yml`](.github/workflows/static.yml) builds the website with `npm ci && npm run build:web` on every push to `main` and deploys the `site/` folder to GitHub Pages.
+
+To publish from your own fork, enable **GitHub Pages → Build and deployment → Source: GitHub Actions** and push to `main`.
+
+## Terminal UI (React Ink)
+
+The original terminal app is still included.
+
+### Requirements
+
+- Node.js ≥ 22
+- A UTF-8 capable terminal (needed for `₹`, `é`, and box-drawing characters)
+
+### Run
+
+```sh
+npm install
+npm run build    # compile src/ into dist/ (already committed)
+npm start        # or: node refund.js
+```
+
+For TypeScript development with hot reloading, use `npm run dev`.
+
+### Terminal controls
 
 | Key | Action |
 | --- | --- |
@@ -47,14 +83,34 @@ npm start        # runs `node refund.js`
 | `B` / `Esc` (on result) | Edit answers |
 | `Q` (on result) | Quit |
 
-The right-hand panel (or compact panel on narrow terminals) shows the four SOP rules updating live as answers are entered, plus days elapsed and the ₹500 threshold. The final screen keeps the decision, reason, rule statuses, and refund method aligned with `refund.py`'s `print_result`.
+The right-hand panel shows the four SOP rules updating live as answers are entered, plus days elapsed and the ₹500 threshold.
+
+## Project layout
+
+```text
+web/                  Browser website (React + Vite)
+  index.html
+  main.tsx
+  App.tsx
+  styles.css
+  components/         Header, FieldPrompt, RulesPanel, RuleList, ResultCard
+src/                  Shared decision/validation logic + Ink terminal UI
+assets/               Logo and favicon used by the website and README
+tests/                Decision, validation, terminal UI, browser UI, and parity tests
+.github/workflows/    GitHub Pages deployment
+dist/                 Compiled terminal UI (generated by npm run build)
+site/                 Built website (generated by npm run build:web, not committed)
+```
 
 ## Tests
 
 ```sh
-npm test             # unit tests, interactive UI flow tests, entry check, and Python parity check
-npm run test:parity  # only the parity check against python refund.decide_refund
-npm run build        # type-check / compile src/ to dist/
+npm test             # decision, validation, terminal UI, browser UI, and entry-point tests
+npm run test:parity  # cross-check against refund.py (runs when refund.py is present at repo root)
+npm run build        # type-check / compile the terminal UI
+npm run build:web    # type-check / build the browser website
 ```
 
-Rules are never waived: all five answers are required and validated, `Ask manager` is not an approval, and the payout method is always the original payment method.
+The browser UI tests run in a lightweight Happy DOM environment and exercise the full wizard flow: validation errors, live rule updates, shortcuts, Approve, Ask manager, Reject, editing answers, and restarting.
+
+The logo (`assets/logo.svg`) is a masala chai kulhad cup wrapped in a circular refund arrow with a ₹ coin beside the **Chai Corner Café · Refund Desk** wordmark.

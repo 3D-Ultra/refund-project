@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {describe, it} from 'node:test';
 
@@ -31,37 +32,48 @@ for case in cases:
 json.dump(results, sys.stdout, ensure_ascii=True)
 `;
 
-describe('parity with ../refund.py', () => {
-  it('produces identical decisions, reasons, and rules for every case', () => {
-    // refund.py lives one directory above refund-ink/
-    const pythonCwd = path.resolve(import.meta.dirname, '../..');
-    const run = spawnSync('python', ['-c', PYTHON_SCRIPT], {
-      cwd: pythonCwd,
-      input: JSON.stringify(CASES.map(testCase => ({answers: testCase.answers, today: FIXED_TODAY}))),
-      encoding: 'utf8',
-    });
+const ROOT = path.resolve(import.meta.dirname, '..');
+const REFUND_PY = path.join(ROOT, 'refund.py');
 
-    assert.equal(run.status, 0, `python failed: ${run.stderr}`);
-    const pythonResults = JSON.parse(run.stdout) as Array<{
-      decision: string;
-      reason: string;
-      rules: Record<string, boolean>;
-      refundMethod: string;
-    }>;
+describe('parity with refund.py', () => {
+  it(
+    'produces identical decisions, reasons, and rules for every case',
+    {
+      skip: existsSync(REFUND_PY)
+        ? false
+        : 'refund.py is not present at the repository root; parity check skipped.',
+    },
+    () => {
+      const run = spawnSync('python', ['-c', PYTHON_SCRIPT], {
+        cwd: ROOT,
+        input: JSON.stringify(
+          CASES.map(testCase => ({answers: testCase.answers, today: FIXED_TODAY})),
+        ),
+        encoding: 'utf8',
+      });
 
-    assert.equal(pythonResults.length, CASES.length);
-    CASES.forEach((testCase, index) => {
-      const tsResult = decideRefund(testCase.answers, FIXED_TODAY);
-      assert.deepEqual(
-        {
-          decision: tsResult.decision,
-          reason: tsResult.reason,
-          rules: tsResult.rules,
-          refundMethod: tsResult.refundMethod,
-        },
-        pythonResults[index],
-        `Mismatch for case: ${testCase.name}`,
-      );
-    });
-  });
+      assert.equal(run.status, 0, `python failed: ${run.stderr}`);
+      const pythonResults = JSON.parse(run.stdout) as Array<{
+        decision: string;
+        reason: string;
+        rules: Record<string, boolean>;
+        refundMethod: string;
+      }>;
+
+      assert.equal(pythonResults.length, CASES.length);
+      CASES.forEach((testCase, index) => {
+        const tsResult = decideRefund(testCase.answers, FIXED_TODAY);
+        assert.deepEqual(
+          {
+            decision: tsResult.decision,
+            reason: tsResult.reason,
+            rules: tsResult.rules,
+            refundMethod: tsResult.refundMethod,
+          },
+          pythonResults[index],
+          `Mismatch for case: ${testCase.name}`,
+        );
+      });
+    },
+  );
 });
